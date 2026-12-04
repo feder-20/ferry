@@ -58,7 +58,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             .target = self
         menu.addItem(.separator())
         menu.addItem(withTitle: L("Salir"), action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
-        // Doble clic: abre/cierra la bandeja. Clic derecho: menú.
+        // Clic: abre/cierra la estantería. Clic derecho (o ⌃clic): menú.
         statusItem.button?.target = self
         statusItem.button?.action = #selector(statusClicked)
         statusItem.button?.sendAction(on: [.leftMouseUp, .rightMouseUp])
@@ -125,7 +125,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             statusItem.menu = menu
             statusItem.button?.performClick(nil)
             statusItem.menu = nil
-        } else if event.clickCount >= 2 {
+        } else {
             toggle()
         }
     }

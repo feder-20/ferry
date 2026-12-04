@@ -3,6 +3,9 @@
 Versión actual: ver el archivo `VERSION`. Para publicar una nueva, cambia `VERSION`
 y ejecuta `./make-dmg.sh`.
 
+## 1.5.2 — 2026-12-04
+- **Un clic en el ícono de la barra de menú abre la estantería.** Antes había que hacer doble clic y, con un solo clic, parecía que Ferry no respondía. El clic derecho (o ⌃clic) sigue abriendo el menú.
+
 ## 1.5.1 — 2026-11-13 · Prueba de 90 días por persona
 - **La prueba ahora dura 90 días por persona, contados desde la primera vez que abres Ferry**, en lugar de la fecha fija del 9 de febrero de 2027 de la 1.5.0. Cada quien ve su propia fecha de fin en el aviso de bienvenida, el pie de la estantería, el menú y Ajustes («quedan N días de 90»).
 - **Si ya usabas la 1.5.0**, recibes los 90 días completos a partir del momento en que actualizas a esta versión.
