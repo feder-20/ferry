@@ -23,33 +23,33 @@ final class TrialTests: XCTestCase {
 
     // MARK: TrialPolicy
     func testStatesAndBoundaries() {
-        XCTAssertEqual(TrialConfig.trialDays, 90)
-        XCTAssertEqual(st(first), .trial(daysLeft: 90)) // día 1 = 90
-        XCTAssertEqual(st(day(first, 0, 0, 0, 0)), .trial(daysLeft: 90))
-        XCTAssertEqual(st(day(first, 1)), .trial(daysLeft: 89))
-        XCTAssertEqual(st(day(first, 75)), .trial(daysLeft: 15))
-        XCTAssertEqual(st(day(first, 76)), .lastDays(daysLeft: 14))
-        XCTAssertEqual(st(day(first, 88)), .lastDays(daysLeft: 2))
-        XCTAssertEqual(st(day(first, 89, 0, 0, 0)), .lastDays(daysLeft: 1)) // último día
-        XCTAssertEqual(st(day(first, 89, 23, 59, 59)), .lastDays(daysLeft: 1))
-        XCTAssertEqual(st(day(first, 90, 0, 0, 0)), .expired) // día 91
+        XCTAssertEqual(TrialConfig.trialDays, 30)
+        XCTAssertEqual(st(first), .trial(daysLeft: 30)) // día 1 = 30
+        XCTAssertEqual(st(day(first, 0, 0, 0, 0)), .trial(daysLeft: 30))
+        XCTAssertEqual(st(day(first, 1)), .trial(daysLeft: 29))
+        XCTAssertEqual(st(day(first, 15)), .trial(daysLeft: 15))
+        XCTAssertEqual(st(day(first, 16)), .lastDays(daysLeft: 14))
+        XCTAssertEqual(st(day(first, 28)), .lastDays(daysLeft: 2))
+        XCTAssertEqual(st(day(first, 29, 0, 0, 0)), .lastDays(daysLeft: 1)) // último día
+        XCTAssertEqual(st(day(first, 29, 23, 59, 59)), .lastDays(daysLeft: 1))
+        XCTAssertEqual(st(day(first, 30, 0, 0, 0)), .expired) // día 31
         XCTAssertEqual(st(day(first, 400)), .expired)
     }
     func testEndDateIsLastIncludedDay() {
         let c = cal()
         let end = TrialPolicy.endDate(firstLaunch: first, calendar: c)
-        XCTAssertEqual(c.dateComponents([.year, .month, .day], from: end), DateComponents(year: 2027, month: 2, day: 10))
+        XCTAssertEqual(c.dateComponents([.year, .month, .day], from: end), DateComponents(year: 2026, month: 12, day: 12))
         let cut = TrialPolicy.trialEndDay(firstLaunch: first, calendar: c)
-        XCTAssertEqual(c.dateComponents([.year, .month, .day, .hour], from: cut), DateComponents(year: 2027, month: 2, day: 11, hour: 0))
+        XCTAssertEqual(c.dateComponents([.year, .month, .day, .hour], from: cut), DateComponents(year: 2026, month: 12, day: 13, hour: 0))
     }
     func testClockBackwardsDoesNotRevive() {
-        XCTAssertEqual(st(day(first, 10), seen: day(first, 95)), .expired)
-        XCTAssertEqual(st(day(first, 10), seen: day(first, 20)), .trial(daysLeft: 70))
+        XCTAssertEqual(st(day(first, 10), seen: day(first, 35)), .expired)
+        XCTAssertEqual(st(day(first, 5), seen: day(first, 10)), .trial(daysLeft: 20))
     }
     func testFirstLaunchInTheFutureIsClamped() {
         let now = date(2026, 12, 1)
-        XCTAssertEqual(st(now, first: date(2027, 12, 1)), .trial(daysLeft: 90)) // no da más de 90 días
-        XCTAssertEqual(st(now, first: day(now, 1)), .trial(daysLeft: 90))
+        XCTAssertEqual(st(now, first: date(2027, 12, 1)), .trial(daysLeft: 30)) // no da más de 30 días
+        XCTAssertEqual(st(now, first: day(now, 1)), .trial(daysLeft: 30))
     }
     func testLicensedWinsOverExpired() {
         XCTAssertEqual(st(day(first, 2000), lic: true), .licensed)
@@ -58,21 +58,21 @@ final class TrialTests: XCTestCase {
     func testTimeZonesAndDST() {
         for tz in ["America/Bogota", "Europe/Madrid", "America/New_York", "Pacific/Auckland", "Asia/Tokyo"] {
             let c = cal(tz); let f = date(2026, 11, 13, 15, c: c)
-            XCTAssertEqual(st(day(f, 89, 23, 59, 59, c: c), first: f, c: c), .lastDays(daysLeft: 1), tz)
-            XCTAssertEqual(st(day(f, 90, 0, 0, 0, c: c), first: f, c: c), .expired, tz)
-            XCTAssertEqual(st(day(f, 76, 0, 0, 1, c: c), first: f, c: c), .lastDays(daysLeft: 14), tz)
-            XCTAssertEqual(st(day(f, 75, 23, 59, 59, c: c), first: f, c: c), .trial(daysLeft: 15), tz)
+            XCTAssertEqual(st(day(f, 29, 23, 59, 59, c: c), first: f, c: c), .lastDays(daysLeft: 1), tz)
+            XCTAssertEqual(st(day(f, 30, 0, 0, 0, c: c), first: f, c: c), .expired, tz)
+            XCTAssertEqual(st(day(f, 16, 0, 0, 1, c: c), first: f, c: c), .lastDays(daysLeft: 14), tz)
+            XCTAssertEqual(st(day(f, 15, 23, 59, 59, c: c), first: f, c: c), .trial(daysLeft: 15), tz)
         }
         // Cruce de DST dentro de la prueba: días de calendario, sin ±1.
         let ny = cal("America/New_York"), nyF = date(2027, 3, 1, 23, 30, c: ny) // cambio de hora el 14 mar
-        XCTAssertEqual(st(date(2027, 3, 15, 0, 5, c: ny), first: nyF, c: ny), .trial(daysLeft: 76))
-        XCTAssertEqual(st(day(nyF, 89, 23, 59, c: ny), first: nyF, c: ny), .lastDays(daysLeft: 1))
-        XCTAssertEqual(st(day(nyF, 90, 0, 0, c: ny), first: nyF, c: ny), .expired)
-        let mad = cal("Europe/Madrid"), madF = date(2026, 10, 1, 8, c: mad) // cambio de hora el 25 oct
-        XCTAssertEqual(st(date(2026, 10, 24, 12, c: mad), first: madF, c: mad), .trial(daysLeft: 67))
-        XCTAssertEqual(st(date(2026, 10, 26, 12, c: mad), first: madF, c: mad), .trial(daysLeft: 65))
-        XCTAssertEqual(st(day(madF, 89, 23, 59, c: mad), first: madF, c: mad), .lastDays(daysLeft: 1))
-        XCTAssertEqual(st(day(madF, 90, 0, 0, c: mad), first: madF, c: mad), .expired)
+        XCTAssertEqual(st(date(2027, 3, 15, 0, 5, c: ny), first: nyF, c: ny), .trial(daysLeft: 16))
+        XCTAssertEqual(st(day(nyF, 29, 23, 59, c: ny), first: nyF, c: ny), .lastDays(daysLeft: 1))
+        XCTAssertEqual(st(day(nyF, 30, 0, 0, c: ny), first: nyF, c: ny), .expired)
+        let mad = cal("Europe/Madrid"), madF = date(2026, 10, 15, 8, c: mad) // cambio de hora el 25 oct
+        XCTAssertEqual(st(date(2026, 10, 24, 12, c: mad), first: madF, c: mad), .trial(daysLeft: 21))
+        XCTAssertEqual(st(date(2026, 10, 26, 12, c: mad), first: madF, c: mad), .trial(daysLeft: 19))
+        XCTAssertEqual(st(day(madF, 29, 23, 59, c: mad), first: madF, c: mad), .lastDays(daysLeft: 1))
+        XCTAssertEqual(st(day(madF, 30, 0, 0, c: mad), first: madF, c: mad), .expired)
     }
 
     // MARK: Manager (reloj y almacenes inyectados; nunca se toca el disco real)
@@ -93,32 +93,32 @@ final class TrialTests: XCTestCase {
     func testFirstLaunchRecordedInBothPlacesAndStable() {
         let clock = Clock(date(2026, 11, 13)); let a = MemoryStore(), b = MemoryStore()
         let m = manager(clock, store: a, backup: b)
-        XCTAssertEqual(m.state, .trial(daysLeft: 90))
+        XCTAssertEqual(m.state, .trial(daysLeft: 30))
         XCTAssertEqual(a.string(fl), ts(clock.now)); XCTAssertEqual(b.string(fl), ts(clock.now))
-        clock.now = day(clock.now, 30)
-        XCTAssertEqual(m.state, .trial(daysLeft: 60)) // no se reinicia
+        clock.now = day(clock.now, 10)
+        XCTAssertEqual(m.state, .trial(daysLeft: 20)) // no se reinicia
         XCTAssertEqual(a.string(fl), ts(date(2026, 11, 13)))
     }
     func testFirstLaunchUsesOldestAndRecreatesMissing() {
-        let old = date(2026, 10, 1), recent = date(2026, 11, 1)
-        let clock = Clock(date(2026, 11, 13)) // 43 días desde `old`
+        let old = date(2026, 11, 1), recent = date(2026, 11, 10)
+        let clock = Clock(date(2026, 11, 13)) // 12 días desde `old`
         // Borrar UserDefaults: se recrea desde el archivo.
         let a = MemoryStore(), b = MemoryStore(); b.values[fl] = ts(old)
-        XCTAssertEqual(manager(clock, store: a, backup: b).state, .trial(daysLeft: 47))
+        XCTAssertEqual(manager(clock, store: a, backup: b).state, .trial(daysLeft: 18))
         XCTAssertEqual(a.string(fl), ts(old))
         // Borrar el archivo: se recrea desde UserDefaults.
         let c = MemoryStore(), d = MemoryStore(); c.values[fl] = ts(old)
-        XCTAssertEqual(manager(clock, store: c, backup: d).state, .trial(daysLeft: 47))
+        XCTAssertEqual(manager(clock, store: c, backup: d).state, .trial(daysLeft: 18))
         XCTAssertEqual(d.string(fl), ts(old))
         // Dos valores distintos: gana el más antiguo y se corrige el otro.
         let e = MemoryStore(), f = MemoryStore(); e.values[fl] = ts(recent); f.values[fl] = ts(old)
-        XCTAssertEqual(manager(clock, store: e, backup: f).state, .trial(daysLeft: 47))
+        XCTAssertEqual(manager(clock, store: e, backup: f).state, .trial(daysLeft: 18))
         XCTAssertEqual(e.string(fl), ts(old))
     }
     func testManagerFirstLaunchInTheFutureUsesNow() {
         let clock = Clock(date(2026, 11, 13)); let a = MemoryStore(), b = MemoryStore()
         a.values[fl] = ts(date(2030, 1, 1)); b.values[fl] = ts(date(2030, 1, 1))
-        XCTAssertEqual(manager(clock, store: a, backup: b).state, .trial(daysLeft: 90))
+        XCTAssertEqual(manager(clock, store: a, backup: b).state, .trial(daysLeft: 30))
         XCTAssertEqual(a.string(fl), ts(clock.now)) // se corrige el valor manipulado
     }
     func testMigrationFrom150StartsFullTrialAndKeepsWelcomeSeen() {
@@ -126,23 +126,23 @@ final class TrialTests: XCTestCase {
         let clock = Clock(date(2026, 11, 20)); let a = MemoryStore(), b = MemoryStore()
         a.values["trial.welcomeSeen"] = "1"; a.values["trial.lastSeen"] = ts(date(2026, 11, 19))
         let m = manager(clock, store: a, backup: b)
-        XCTAssertEqual(m.state, .trial(daysLeft: 90)) // 90 días completos desde actualizar
+        XCTAssertEqual(m.state, .trial(daysLeft: 30)) // 30 días completos desde actualizar
         XCTAssertEqual(a.string(fl), ts(clock.now))
         XCTAssertEqual(m.consumeLaunchNotice(), .none) // no repite la bienvenida
-        clock.now = day(clock.now, 89)
+        clock.now = day(clock.now, 29)
         XCTAssertEqual(m.state, .lastDays(daysLeft: 1))
         clock.now = day(clock.now, 1)
         XCTAssertEqual(m.state, .expired)
     }
-    func testStatusTextsMentionNinetyDaysAndPersonalDate() {
+    func testStatusTextsMentionThirtyDaysAndPersonalDate() {
         let clock = Clock(date(2026, 11, 13)); let (m, _, _) = seeded(clock)
-        XCTAssertTrue(m.statusLine!.contains("90 días de 90") || m.statusLine!.contains("quedan 90 días de 90"))
+        XCTAssertTrue(m.statusLine!.contains("30 días de 30") || m.statusLine!.contains("quedan 30 días de 30"))
         XCTAssertFalse(m.endDateText.contains("2027") && m.endDateText.contains("9 de"))
         let f = DateFormatter(); f.dateStyle = .long; f.timeStyle = .none; f.calendar = cal(); f.timeZone = cal().timeZone
-        XCTAssertEqual(m.endDateText, f.string(from: date(2027, 2, 10)))
+        XCTAssertEqual(m.endDateText, f.string(from: date(2026, 12, 12)))
     }
     func testManagerClockBackwards() {
-        let clock = Clock(day(first, 100)); let (m, a, b) = seeded(clock)
+        let clock = Clock(day(first, 40)); let (m, a, b) = seeded(clock)
         XCTAssertEqual(m.state, .expired)
         clock.now = day(first, 10)
         XCTAssertEqual(m.state, .expired)
@@ -152,16 +152,16 @@ final class TrialTests: XCTestCase {
         let clock = Clock(first); let (m, _, _) = seeded(clock)
         XCTAssertEqual(m.consumeLaunchNotice(), .firstRun)
         XCTAssertEqual(m.consumeLaunchNotice(), .none) // ya visto
-        clock.now = day(first, 78)
+        clock.now = day(first, 18)
         XCTAssertEqual(m.consumeLaunchNotice(), .dailyReminder(daysLeft: 12))
         XCTAssertEqual(m.consumeLaunchNotice(), .none) // máximo una vez al día
-        clock.now = day(first, 79, 9)
+        clock.now = day(first, 19, 9)
         XCTAssertEqual(m.consumeLaunchNotice(), .dailyReminder(daysLeft: 11))
-        clock.now = day(first, 90)
+        clock.now = day(first, 30)
         XCTAssertEqual(m.consumeLaunchNotice(), .expired)
     }
     func testNudgeThrottle() {
-        let clock = Clock(day(first, 120)); let (m, _, _) = seeded(clock)
+        let clock = Clock(day(first, 40)); let (m, _, _) = seeded(clock)
         XCTAssertTrue(m.shouldNudgeActivation())
         clock.now.addTimeInterval(60)
         XCTAssertFalse(m.shouldNudgeActivation())
@@ -188,10 +188,10 @@ final class TrialTests: XCTestCase {
     // MARK: Bloqueo de la función principal
     func testExpiredRejectsMainFunctionAndTrialRuns() {
         var ran = 0
-        XCTAssertFalse(seeded(Clock(day(first, 90))).0.run { ran += 1 })
+        XCTAssertFalse(seeded(Clock(day(first, 30))).0.run { ran += 1 })
         XCTAssertEqual(ran, 0)
         XCTAssertTrue(seeded(Clock(first)).0.run { ran += 1 })
-        XCTAssertTrue(seeded(Clock(day(first, 89))).0.run { ran += 1 })
+        XCTAssertTrue(seeded(Clock(day(first, 29))).0.run { ran += 1 })
         XCTAssertEqual(ran, 2)
     }
 
@@ -294,16 +294,16 @@ final class TrialTests: XCTestCase {
             }
         }
         let keys = ["Obtener premium…", "Obtener premium", "Introducir clave…", "Introducir clave",
-                    "Versión de prueba · quedan %lld días de 90 · Premium: %@", "Último día de prueba · Premium: %@",
+                    "Versión de prueba · quedan %lld días de 30 · Premium: %@", "Último día de prueba · Premium: %@",
                     "Quedan %lld días de prueba · Premium: %@", "El periodo de prueba terminó · Premium: %@",
                     "Estás usando una versión de prueba (tester)", "Hoy es el último día de prueba", "Quedan %lld días de prueba",
-                    "Ferry está en periodo de prueba: úsala gratis durante 90 días (hasta el %@) y ayúdanos a mejorarla. Después, cada app costará 10 USD (pago único). Tus archivos nunca se tocan ni se pierden.",
+                    "Ferry está en periodo de prueba: úsala gratis durante 30 días (hasta el %@) y ayúdanos a mejorarla. Después, cada app costará 10 USD (pago único). Tus archivos nunca se tocan ni se pierden.",
                     "Entendido", "Más información / Obtener premium", "El periodo de prueba terminó",
                     "Gracias por probar Ferry. Para seguir usándola, obtén la versión premium (%@, pago único).",
                     "Tus archivos de la estantería se conservan y no se tocan.", "Premium: %@ por app, pago único",
                     "Tengo una clave", "Activar", "Cerrar", "La clave no es válida. Revisa que esté completa.",
                     "Esa clave es de otra app, no de Ferry.", "Esa clave ya está activada.", "Premium activado · %@",
-                    "Quitar licencia", "Tu prueba de 90 días dura hasta el %@.", "Licencia"]
+                    "Quitar licencia", "Tu prueba de 30 días dura hasta el %@.", "Licencia"]
         func marks(_ s: String) -> [String] {
             (try! NSRegularExpression(pattern: "%(lld|@|d)")).matches(in: s, range: NSRange(s.startIndex..., in: s))
                 .map { String(s[Range($0.range, in: s)!]) }

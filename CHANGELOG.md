@@ -3,6 +3,9 @@
 Versión actual: ver el archivo `VERSION`. Para publicar una nueva, cambia `VERSION`
 y ejecuta `./make-dmg.sh`.
 
+## 1.6.0 — 2026-12-26
+- **La prueba pasa de 90 a 30 días por persona**, contados desde la primera vez que abres Ferry. Si la abriste hace 30 días o más, al actualizar verás la prueba como terminada. El precio no cambia: 10 USD, pago único.
+
 ## 1.5.2 — 2026-12-04
 - **Un clic en el ícono de la barra de menú abre la estantería.** Antes había que hacer doble clic y, con un solo clic, parecía que Ferry no respondía. El clic derecho (o ⌃clic) sigue abriendo el menú.
 

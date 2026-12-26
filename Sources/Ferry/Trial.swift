@@ -2,8 +2,8 @@ import Foundation
 
 /// Periodo de prueba (tester) de Ferry. Lógica pura y testeable: sin AppKit, sin red.
 enum TrialConfig {
-    /// La prueba dura 90 días por persona, contados desde la primera vez que abre la app.
-    static let trialDays = 90
+    /// La prueba dura 30 días por persona, contados desde la primera vez que abre la app.
+    static let trialDays = 30
     static let priceText = "10 USD"
     /// Única constante de la URL de compra (fácil de cambiar). Solo se abre en el navegador del usuario.
     static let purchaseURL = URL(string: "https://chocolitossoft.com/premium")!
@@ -20,13 +20,13 @@ enum TrialState: Equatable {
 }
 
 enum TrialPolicy {
-    /// D0 + 90 a las 00:00 locales: el primer día ya vencido.
+    /// D0+30 a las 00:00 locales: el primer día ya vencido.
     static func trialEndDay(firstLaunch: Date, calendar: Calendar = .current) -> Date {
         let d0 = calendar.startOfDay(for: firstLaunch)
         return calendar.date(byAdding: .day, value: TrialConfig.trialDays, to: d0)!
     }
 
-    /// Último día incluido de la prueba (D0 + 89), para mostrar «hasta el <fecha>».
+    /// Último día incluido de la prueba (D0+29), para mostrar «hasta el <fecha>».
     static func endDate(firstLaunch: Date, calendar: Calendar = .current) -> Date {
         calendar.date(byAdding: .day, value: -1, to: trialEndDay(firstLaunch: firstLaunch, calendar: calendar))!
     }
@@ -243,7 +243,7 @@ final class TrialManager {
     var statusLine: String? {
         switch state {
         case .licensed: return nil
-        case .trial(let n): return L("Versión de prueba · quedan %lld días de 90 · Premium: %@", Int64(n), TrialConfig.priceText)
+        case .trial(let n): return L("Versión de prueba · quedan %lld días de 30 · Premium: %@", Int64(n), TrialConfig.priceText)
         case .lastDays(let n):
             return n <= 1 ? L("Último día de prueba · Premium: %@", TrialConfig.priceText)
                           : L("Quedan %lld días de prueba · Premium: %@", Int64(n), TrialConfig.priceText)
